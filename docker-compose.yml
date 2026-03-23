@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: faceless-beat-backend
+    ports:
+      - "8787:8787"
+    environment:
+      BEAT_API_PORT: "8787"
+      BEAT_STORAGE_DIR: /app/beat-storage
+      BEAT_API_MAX_BODY_BYTES: "52428800"
+    volumes:
+      - beat_storage:/app/beat-storage
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_BEAT_API_BASE_URL: http://localhost:8787
+    container_name: faceless-beat-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:4173"
+
+volumes:
+  beat_storage:
